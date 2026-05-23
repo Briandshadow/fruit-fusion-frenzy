@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Fruit Fusion Frenzy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d47a1;touch-action:none}
+body{font-family:'Nunito',sans-serif;user-select:none}
+canvas{display:block}
+
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .2s}
+.screen.off{opacity:0;pointer-events:none}
+
+/* HOME */
+#sHome{background:linear-gradient(170deg,#1976D2,#0d47a1 50%,#0a2864)}
+.home-bg-circle{position:absolute;border-radius:50%;pointer-events:none}
+.logo{font-family:'Fredoka One',cursive;font-size:clamp(2.5rem,9vw,4rem);line-height:1;text-align:center;
+  background:linear-gradient(135deg,#FFD600,#FF9800 50%,#FF5252);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 3px 14px rgba(255,150,0,.7));margin-bottom:4px}
+.tagline{font-size:.85rem;color:rgba(255,255,255,.65);letter-spacing:2px;font-weight:700;text-transform:uppercase;margin-bottom:18px}
+.evo-strip{display:flex;align-items:center;gap:6px;margin-bottom:20px}
+.evo-ball{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.evo-arr{color:#FFD600;font-size:.85rem;opacity:.7}
+.hbtn{font-family:'Fredoka One',cursive;font-size:1.1rem;border:none;cursor:pointer;border-radius:50px;
+  padding:.7rem 2.6rem;display:block;width:210px;text-align:center;margin:5px auto;transition:transform .12s,filter .12s}
+.hbtn:active{transform:scale(.93)}
+.hbtn-play{background:linear-gradient(135deg,#FFD600,#FF9800);color:#1a1100;font-size:1.3rem;
+  box-shadow:0 5px 20px rgba(255,152,0,.6)}
+.hbtn-shop{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.25)}
+.hbtn-how{background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.15);font-size:.9rem}
+.home-stats{color:rgba(255,255,255,.45);font-size:.75rem;margin-top:14px}
+.home-stats span{color:#FFD600;font-family:'Fredoka One',cursive;font-size:.9rem}
+
+/* GAME */
+#sGame{background:linear-gradient(170deg,#1565C0,#0a2864);justify-content:flex-start}
+.hud{width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px 5px;background:rgba(8,18,55,.92);border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.hud-blk{text-align:center;min-width:55px}
+.hud-lbl{font-size:.52rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);font-weight:700}
+.hud-val{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#FFD600;line-height:1.1}
+.hud-val.sm{font-size:.9rem;color:rgba(255,255,255,.55)}
+.next-box{display:flex;flex-direction:column;align-items:center;gap:1px}
+.next-canvas-wrap{width:54px;height:54px;display:flex;align-items:center;justify-content:center}
+#nextCanvas{border-radius:50%}
+.pbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:9px;
+  padding:5px 10px;color:#fff;font-size:.95rem;cursor:pointer;font-family:'Fredoka One',cursive}
+.chud{width:100%;display:flex;justify-content:space-between;align-items:center;
+  padding:3px 12px;background:rgba(4,12,40,.8);border-bottom:1px solid rgba(255,255,255,.04);flex-shrink:0}
+.coins-show{font-family:'Fredoka One',cursive;font-size:.85rem;color:#FFD600;display:flex;align-items:center;gap:4px}
+.pub{display:flex;gap:5px}
+.pu{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;
+  padding:2px 7px;font-size:.72rem;cursor:pointer;color:#fff;display:flex;align-items:center;gap:3px}
+.pu:active{transform:scale(.9)}
+.puc{font-family:'Fredoka One',cursive;font-size:.8rem;color:#FFD600}
+.gwrap{position:relative;flex:1;width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+#gc{touch-action:none;cursor:crosshair}
+.adbar{width:100%;background:rgba(0,0,0,.4);border-top:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:center;padding:5px;flex-shrink:0;min-height:46px}
+.adinner{background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.13);border-radius:8px;
+  padding:3px 12px;font-size:.67rem;color:rgba(255,255,255,.38);text-align:center;width:100%;max-width:300px}
+.adinner b{color:rgba(255,255,255,.6);display:block;font-size:.72rem}
+
+/* OVERLAYS */
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:50;background:rgba(0,0,0,.7);backdrop-filter:blur(5px)}
+.ov.off{display:none}
+.obox{background:linear-gradient(160deg,#0d2e80,#060f40);border:1.5px solid rgba(255,255,255,.14);
+  border-radius:22px;padding:1.8rem 1.8rem;text-align:center;min-width:260px;max-width:90vw;
+  box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.o-t{font-family:'Fredoka One',cursive;font-size:1.9rem;color:#FFD600;margin-bottom:3px}
+.o-s{font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+.o-sc{font-family:'Fredoka One',cursive;font-size:3rem;color:#fff;line-height:1;margin:.3rem 0}
+.o-nb{font-size:.68rem;color:#69F0AE;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin-bottom:.3rem}
+.o-c{font-size:.78rem;color:rgba(255,255,255,.45);margin-bottom:1.1rem}
+.o-c span{color:#FFD600;font-weight:900}
+.obtn{font-family:'Fredoka One',cursive;font-size:.95rem;border:none;border-radius:40px;padding:.6rem 1.8rem;
+  cursor:pointer;width:195px;transition:transform .12s;display:block;margin:5px auto}
+.obtn:active{transform:scale(.93)}
+.obtn.p{background:linear-gradient(135deg,#FFD600,#FF9800);color:#1a1100;box-shadow:0 4px 14px rgba(255,152,0,.5)}
+.obtn.a{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.obtn.h{background:rgba(255,255,255,.05);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.1);font-size:.82rem}
+
+/* SHOP */
+#sShop{background:linear-gradient(170deg,#1565C0,#0a2864);justify-content:flex-start;overflow-y:auto}
+.shdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 9px;
+  background:rgba(4,12,50,.92);border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:5;flex-shrink:0}
+.shtit{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#FFD600}
+.shcoins{font-family:'Fredoka One',cursive;font-size:.95rem;color:#FFD600}
+.bbtn{font-family:'Fredoka One',cursive;font-size:.82rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:.3rem .85rem;color:#fff;cursor:pointer}
+.sbody{width:100%;padding:.9rem;max-width:480px}
+.slbl{font-family:'Fredoka One',cursive;font-size:.72rem;letter-spacing:2px;color:rgba(255,255,255,.4);
+  text-transform:uppercase;margin:1rem 0 .55rem;padding-left:2px}
+.pulist{display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:.75rem .95rem;cursor:pointer;transition:transform .12s}
+.prow:active{transform:scale(.97)}
+.pico{font-size:1.7rem;flex-shrink:0}
+.pinfo{flex:1;text-align:left}
+.pname{font-size:.82rem;font-weight:900;color:#fff}
+.pdesc{font-size:.68rem;color:rgba(255,255,255,.42);margin-top:1px}
+.pprice{font-family:'Fredoka One',cursive;font-size:.95rem;color:#FFD600;flex-shrink:0}
+.otag{font-size:.58rem;background:rgba(105,240,174,.18);color:#69F0AE;border-radius:5px;padding:1px 5px;font-weight:900;margin-left:4px}
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.scard{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.1);border-radius:15px;
+  padding:.9rem .75rem;text-align:center;cursor:pointer;transition:transform .12s,border-color .2s}
+.scard:active{transform:scale(.94)}
+.scard.owned{border-color:#69F0AE}
+.scard.act{border-color:#FFD600;background:rgba(255,214,0,.07)}
+.sico{font-size:2rem;margin-bottom:.35rem;display:block}
+.sname{font-size:.78rem;font-weight:900;color:#fff;margin-bottom:.25rem}
+.sprice{font-family:'Fredoka One',cursive;font-size:.88rem}
+.spfree{color:#69F0AE}.spcoin{color:#FFD600}.speq{color:#FFD600}
+
+/* HOW TO */
+#sHow{background:linear-gradient(170deg,#1565C0,#0a2864);gap:.7rem;padding:1.2rem}
+.htit{font-family:'Fredoka One',cursive;font-size:1.75rem;color:#FFD600}
+.hitem{background:rgba(255,255,255,.07);border-radius:13px;padding:.75rem .9rem;text-align:left;
+  display:flex;align-items:flex-start;gap:10px;width:100%;max-width:340px}
+.hico{font-size:1.4rem;flex-shrink:0;line-height:1.2}
+.htxt{font-size:.78rem;color:rgba(255,255,255,.8);line-height:1.55}
+.htxt strong{color:#FFD600}
+
+/* TOAST */
+#toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);
+  background:rgba(8,18,65,.97);border:1px solid rgba(255,255,255,.18);border-radius:30px;
+  padding:.4rem 1.3rem;font-size:.82rem;font-weight:700;color:#fff;z-index:200;
+  opacity:0;transition:opacity .22s;pointer-events:none;white-space:nowrap;
+  box-shadow:0 4px 18px rgba(0,0,0,.5)}
+#toast.on{opacity:1}
+
+/* PARTICLES */
+.pfx{position:fixed;pointer-events:none;z-index:120;font-size:1.3rem;animation:pfxA .65s forwards}
+@keyframes pfxA{0%{opacity:1;transform:scale(1.3) translateY(0)}100%{opacity:0;transform:scale(.4) translateY(-55px)}}
+.spop{position:fixed;pointer-events:none;z-index:120;font-family:'Fredoka One',cursive;
+  font-size:1.05rem;color:#FFD600;text-shadow:0 1px 5px rgba(0,0,0,.9);animation:spopA .8s forwards}
+@keyframes spopA{0%{opacity:1;transform:translateY(0) scale(1.25)}100%{opacity:0;transform:translateY(-52px) scale(.75)}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- HOME -->
+<div class="screen" id="sHome">
+  <div class="logo">Fruit Fusion<br>Frenzy</div>
+  <div class="tagline">Drop · Merge · Survive</div>
+  <div class="evo-strip" id="evoStrip"></div>
+  <button class="hbtn hbtn-play" onclick="startGame()">▶ PLAY</button>
+  <button class="hbtn hbtn-shop" onclick="go('sShop')">🛍 Shop</button>
+  <button class="hbtn hbtn-how"  onclick="go('sHow')">❓ How to Play</button>
+  <div class="home-stats">🏆 Best: <span id="hiBest">0</span> &nbsp;|&nbsp; 🪙 <span id="hiCoins">0</span></div>
+</div>
+
+<!-- GAME -->
+<div class="screen off" id="sGame">
+  <div class="hud">
+    <div class="hud-blk"><div class="hud-lbl">Score</div><div class="hud-val" id="hScore">0</div></div>
+    <div class="hud-blk next-box">
+      <div class="hud-lbl">Next</div>
+      <div class="next-canvas-wrap"><canvas id="nextCanvas" width="44" height="44"></canvas></div>
+    </div>
+    <div class="hud-blk"><div class="hud-lbl">Best</div><div class="hud-val sm" id="hBest">0</div></div>
+    <button class="pbtn" id="pbtn" onclick="togglePause()">⏸</button>
+  </div>
+  <div class="chud">
+    <div class="coins-show">🪙 <span id="hCoins">0</span></div>
+    <div class="pub">
+      <div class="pu" onclick="usePU('bomb')">💣 <span class="puc" id="puBomb">0</span></div>
+      <div class="pu" onclick="usePU('freeze')">❄️ <span class="puc" id="puFreeze">0</span></div>
+    </div>
+  </div>
+  <div class="gwrap" id="gwrap"><canvas id="gc"></canvas></div>
+  <div class="adbar"><div class="adinner"><b>✨ Go Premium — Remove Ads</b>Exclusive skins · no ads forever · $1.99</div></div>
+</div>
+
+<!-- SHOP -->
+<div class="screen off" id="sShop">
+  <div class="shdr">
+    <button class="bbtn" onclick="go('sHome')">← Back</button>
+    <div class="shtit">🛍 Shop</div>
+    <div class="shcoins">🪙 <span id="shCoins">0</span></div>
+  </div>
+  <div class="sbody">
+    <div class="slbl">⚡ Power-Ups</div>
+    <div class="pulist" id="puList"></div>
+    <div class="slbl">🎨 Fruit Skins</div>
+    <div class="sgrid" id="skinGrid"></div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div class="screen off" id="sHow">
+  <div class="htit">How to Play 🎮</div>
+  <div class="hitem"><div class="hico">👆</div><div class="htxt"><strong>Tap / drag</strong> to aim the fruit, tap again to drop it.</div></div>
+  <div class="hitem"><div class="hico">💥</div><div class="htxt">Two <strong>same fruits touching</strong> → they merge into a bigger one!</div></div>
+  <div class="hitem"><div class="hico">📈</div><div class="htxt">Evolution: <strong>Cherry→Apple→Orange→Lemon→Grapes→Peach→Pineapple→Melon→Star→ULTIMATE</strong></div></div>
+  <div class="hitem"><div class="hico">⚠️</div><div class="htxt">Fruits piling <strong>above the red line</strong> = Game Over!</div></div>
+  <div class="hitem"><div class="hico">🪙</div><div class="htxt">Earn <strong>coins from merges</strong>, spend them on power-ups & skins in the Shop.</div></div>
+  <button class="hbtn hbtn-play" style="margin-top:.6rem" onclick="go('sHome')">Got it! 🍉</button>
+</div>
+
+<!-- PAUSE -->
+<div class="ov off" id="oPause">
+  <div class="obox">
+    <div class="o-t">Paused ⏸</div>
+    <div class="o-s">Take a breath!</div>
+    <button class="obtn p" onclick="togglePause()">▶ Resume</button>
+    <button class="obtn h" style="margin-top:6px" onclick="quitHome()">🏠 Quit</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="ov off" id="oOver">
+  <div class="obox">
+    <div class="o-t">Game Over 💀</div>
+    <div class="o-s">The fruits overflowed!</div>
+    <div class="o-sc" id="oScore">0</div>
+    <div class="o-nb off" id="oNB">⭐ NEW BEST SCORE!</div>
+    <div class="o-c">Coins this run: <span id="oCoins">0</span> 🪙</div>
+    <button class="obtn p" onclick="startGame()">🔄 Play Again</button>
+    <button class="obtn a" onclick="adCoins()">📺 Watch Ad +30🪙</button>
+    <button class="obtn h" onclick="quitHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+/* ════════ SAVE ════════ */
+const SK='fff5';
+function ld(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return{}}}
+function sv(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+let S=ld();
+S.coins=S.coins||0; S.hi=S.hi||0;
+S.skins=S.skins||['classic']; S.skin=S.skin||'classic';
+S.pu=S.pu||{bomb:0,freeze:0};
+
+/* ════════ FRUIT DATA ════════
+   CRITICAL: fruits are drawn as CANVAS SHAPES (circles + gradients + text).
+   NO EMOJI ON CANVAS — emoji rendering on canvas is broken on Opera Mini,
+   iOS WebView, many Android browsers. We draw pure shapes only.
+   Each fruit has: name, radius, and 3 colors (highlight, main, shadow).
+   The skin system changes the COLOR SCHEME only.
+*/
+const FD=[
+  {n:'Cherry',     r:20,  h:'#FF8A80', m:'#E53935', d:'#7F0000'},
+  {n:'Apple',      r:27,  h:'#A5D6A7', m:'#388E3C', d:'#1B5E20'},
+  {n:'Orange',     r:35,  h:'#FFCC80', m:'#EF6C00', d:'#7F3200'},
+  {n:'Lemon',      r:43,  h:'#FFF59D', m:'#F9A825', d:'#7F5500'},
+  {n:'Grapes',     r:52,  h:'#CE93D8', m:'#7B1FA2', d:'#38006b'},
+  {n:'Peach',      r:61,  h:'#FFCCBC', m:'#E64A19', d:'#7F1900'},
+  {n:'Pineapple',  r:70,  h:'#FFE082', m:'#F57F17', d:'#7F4000'},
+  {n:'Melon',      r:80,  h:'#A5D6A7', m:'#2E7D32', d:'#1B5E20'},
+  {n:'Star Fruit', r:90,  h:'#FFF176', m:'#F9A825', d:'#7F5500'},
+  {n:'ULTIMATE',   r:104, h:'#FF8A65', m:'#FF3D00', d:'#7F1B00'},
+];
+const SC=[1,3,6,10,15,21,28,36,45,100];
+
+// Skin color overrides [highlight, main, dark]
+const SKIN_COLS={
+  classic: null,
+  candy:[
+    ['#F8BBD0','#E91E63','#7B003E'],['#E1BEE7','#9C27B0','#4A0072'],
+    ['#D7CCC8','#795548','#3E2723'],['#FFE0B2','#FF9800','#7F4000'],
+    ['#F8BBD0','#E91E63','#7B003E'],['#B2EBF2','#0097A7','#004D5B'],
+    ['#FFF9C4','#F9A825','#7F5500'],['#FFCCBC','#FF5722','#7F1800'],
+    ['#FFE0B2','#FF9800','#7F4000'],['#D7CCC8','#795548','#3E2723'],
+  ],
+  gems:[
+    ['#FFCDD2','#EF5350','#7F1111'],['#BBDEFB','#1E88E5','#0D3F7F'],
+    ['#C8E6C9','#43A047','#1B5E20'],['#FFF9C4','#F9A825','#7F5500'],
+    ['#E1BEE7','#8E24AA','#4A0060'],['#B2EBF2','#00ACC1','#005A66'],
+    ['#BBDEFB','#1565C0','#002070'],['#B2EBF2','#00BCD4','#006679'],
+    ['#EDE7F6','#7E57C2','#311B92'],['#FFF9C4','#FFD600','#7F6B00'],
+  ],
+  space:[
+    ['#B0BEC5','#455A64','#101F26'],['#FFF9C4','#FDD835','#7A6400'],
+    ['#CE93D8','#7B1FA2','#38006B'],['#90CAF9','#1565C0','#002070'],
+    ['#FF8A65','#BF360C','#601600'],['#FFE082','#FFCA28','#7F6400'],
+    ['#9FA8DA','#311B92','#100750'],['#FFF9C4','#FFD600','#7F6B00'],
+    ['#FFCC80','#FF6F00','#7F3600'],['#ECEFF1','#90A4AE','#37474F'],
+  ],
+};
+
+const SHOP_SKINS=[
+  {id:'classic',name:'Classic',    ico:'🍎',price:0},
+  {id:'candy',  name:'Candy Land', ico:'🍭',price:80},
+  {id:'gems',   name:'Gemstones',  ico:'💎',price:150},
+  {id:'space',  name:'Outer Space',ico:'🪐',price:200},
+];
+const SHOP_PU=[
+  {id:'bomb',  ico:'💣',name:'Bomb',      desc:'Destroys 3 smallest fruits',price:30},
+  {id:'freeze',ico:'❄️',name:'Ice Freeze',desc:'Freezes all fruits 4 seconds',price:25},
+];
+
+/* ════════ PHYSICS ════════ */
+const GRAV=0.30,BNCE=0.44,FRIC=0.80,MCD=80;
+const DY=72; // danger Y
+let C,X,NC,NX,GW,GH;
+let fruits=[],score=0,runCoins=0,running=false,paused=false;
+let cur=null,nxt=0,mX=200,dCD=0,ovT=0,frzT=0;
+
+function getFruitColors(type){
+  const sc=SKIN_COLS[S.skin];
+  if(sc)return sc[type];
+  const f=FD[type]; return [f.h,f.m,f.d];
+}
+
+class Fruit{
+  constructor(x,y,t){
+    this.x=x;this.y=y;this.vx=0;this.vy=0;
+    this.t=t;this.r=FD[t].r;this.n=FD[t].n;
+    const c=getFruitColors(t);
+    this.ch=c[0];this.cm=c[1];this.cd=c[2];
+    this.alive=true;this.cdT=0;this.glow=0;
+    this.angle=0;this.spin=(Math.random()>.5?.005:-.005);
+  }
+}
+
+/* ════════ CANVAS INIT ════════ */
+function initC(){
+  C=document.getElementById('gc');
+  NC=document.getElementById('nextCanvas');
+  NX=NC.getContext('2d');
+  const wrap=document.getElementById('gwrap');
+  GW=Math.min(window.innerWidth,480);
+  GH=wrap.clientHeight||window.innerHeight-160;
+  C.width=GW;C.height=GH;
+  X=C.getContext('2d');
+  mX=GW/2;
+}
+
+/* ════════ START ════════ */
+function startGame(){
+  go('sGame');
+  setTimeout(()=>{
+    fruits=[];score=0;runCoins=0;paused=false;ovT=0;frzT=0;dCD=0;running=false;
+    initC();
+    nxt=rT();cur=null;
+    spawnCur();
+    updHUD();
+    document.getElementById('oPause').classList.add('off');
+    document.getElementById('oOver').classList.add('off');
+    running=true;
+    setupIn();
+    loop();
+  },60);
+}
+function rT(){return Math.floor(Math.random()*5);}
+
+function spawnCur(){
+  const t=nxt;nxt=rT();
+  cur=new Fruit(GW/2,DY-FD[t].r-8,t);
+  cur.placed=false;
+  drawNextPreview(nxt);
+}
+
+/* ════════ NEXT PREVIEW ════════ */
+function drawNextPreview(t){
+  if(!NX)return;
+  NX.clearRect(0,0,44,44);
+  drawCircleFruit(NX,22,22,FD[t].r*.65,t,0,0);
+}
+
+/* ════════ INPUT ════════ */
+let inReady=false;
+function setupIn(){
+  if(inReady)return;inReady=true;
+  function gx(e){const r=C.getBoundingClientRect();return(e.touches?e.touches[0].clientX:e.clientX)-r.left;}
+  C.addEventListener('mousemove',e=>mX=gx(e));
+  C.addEventListener('touchmove',e=>{e.preventDefault();mX=gx(e);},{passive:false});
+  C.addEventListener('mousedown',()=>{if(dCD<=0&&cur&&!cur.placed&&!paused&&running)dropIt();});
+  C.addEventListener('touchstart',e=>{e.preventDefault();mX=gx(e);if(dCD<=0&&cur&&!cur.placed&&!paused&&running)dropIt();},{passive:false});
+}
+
+function dropIt(){
+  if(!cur||cur.placed||!running)return;
+  cur.placed=true;
+  cur.x=Math.max(cur.r+5,Math.min(GW-cur.r-5,mX));
+  cur.y=DY+cur.r+2;
+  cur.vy=2.5;cur.vx=(Math.random()-.5)*.5;
+  fruits.push(cur);cur=null;
+  dCD=20;
+  setTimeout(spawnCur,180);
+}
+
+/* ════════ PHYSICS ════════ */
+function physics(){
+  if(frzT>0){frzT--;return;}
+  for(const f of fruits){
+    if(!f.alive)continue;
+    f.vy+=GRAV;f.x+=f.vx;f.y+=f.vy;
+    f.angle+=f.spin*(Math.abs(f.vx)+.3);
+    if(f.y+f.r>GH){f.y=GH-f.r;f.vy*=-BNCE;f.vx*=FRIC;if(Math.abs(f.vy)<.35)f.vy=0;}
+    if(f.x-f.r<5){f.x=f.r+5;f.vx*=-BNCE;}
+    if(f.x+f.r>GW-5){f.x=GW-f.r-5;f.vx*=-BNCE;}
+    if(f.cdT>0)f.cdT--;
+    if(f.glow>0)f.glow--;
+  }
+  const al=fruits.filter(f=>f.alive);
+  for(let i=0;i<al.length;i++){
+    for(let j=i+1;j<al.length;j++){
+      const a=al[i],b=al[j];
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy),mn=a.r+b.r;
+      if(d<mn&&d>0){
+        if(a.t===b.t&&a.t<9&&a.cdT<=0&&b.cdT<=0){doMerge(a,b);continue;}
+        const nx=dx/d,ny=dy/d,ov=(mn-d)/2;
+        a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+        if(rv<0){const im=rv*.52;a.vx+=im*nx;a.vy+=im*ny;b.vx-=im*nx;b.vy-=im*ny;}
+      }
+    }
+  }
+  fruits=fruits.filter(f=>f.alive);
+  if(dCD>0)dCD--;
+}
+
+function doMerge(a,b){
+  const nt=a.t+1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  a.alive=false;b.alive=false;
+  const n=new Fruit(mx,my,nt);
+  n.vy=-2.8;n.vx=(Math.random()-.5)*1.6;n.cdT=MCD;n.glow=45;
+  fruits.push(n);
+  const pts=SC[nt]*2;
+  score+=pts;
+  const c=Math.max(1,Math.floor(pts/4));
+  runCoins+=c;S.coins+=c;sv();
+  updHUD();
+  mkPfx(mx,my,FD[nt].n[0]);
+  mkSpop(mx,my,'+'+pts);
+  if(nt===9)ultimateBoom(n);
+}
+
+function ultimateBoom(f){
+  toast('⭐ ULTIMATE FRUIT! +200 bonus!');
+  score+=200;runCoins+=50;S.coins+=50;sv();
+  for(const o of fruits){
+    if(o!==f&&o.alive&&Math.hypot(o.x-f.x,o.y-f.y)<140){
+      score+=SC[o.t];mkPfx(o.x,o.y,'★');o.alive=false;
+    }
+  }
+  updHUD();
+}
+
+/* ════════ OVERFLOW ════════ */
+function checkOv(){
+  let danger=false;
+  for(const f of fruits){
+    if(f.alive&&f.y-f.r<DY&&Math.abs(f.vy)<.9&&Math.abs(f.vx)<.9){danger=true;break;}
+  }
+  if(danger){ovT++;if(ovT>100)gameOver();}
+  else ovT=Math.max(0,ovT-1);
+}
+
+function gameOver(){
+  running=false;
+  const nb=score>S.hi;
+  if(nb){S.hi=score;sv();}
+  document.getElementById('oScore').textContent=score.toLocaleString();
+  document.getElementById('oCoins').textContent=runCoins;
+  document.getElementById('oNB').classList.toggle('off',!nb);
+  document.getElementById('oOver').classList.remove('off');
+  updHUD();
+}
+
+/* ════════ DRAW — PURE CANVAS SHAPES, NO EMOJI ════════ */
+
+// Core fruit drawing function — works on EVERY browser, every phone
+/* ══════════════════════════════════════════════════════
+   FRUIT SHAPE DRAWING — hand-crafted per fruit type
+   Each function draws a recognisable fruit shape at
+   radius r, centred on (0,0), already translated.
+   skin='classic'|'candy'|'gems'|'space'
+══════════════════════════════════════════════════════ */
+
+function shine(ctx,r){
+  // universal specular highlight
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(-r*.22,-r*.28,r*.28,r*.18,-0.4,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.38)';ctx.fill();
+  ctx.beginPath();ctx.arc(-r*.1,-r*.42,r*.1,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.65)';ctx.fill();
+  ctx.restore();
+}
+function glowRing(ctx,r,col,amt){
+  if(amt<=0)return;
+  const a=amt/45;
+  ctx.beginPath();ctx.arc(0,0,r+8*a,0,Math.PI*2);
+  ctx.fillStyle=col+'33';ctx.fill();
+}
+function stemLeaf(ctx,r,stemCol,leafCol){
+  // simple stem + leaf on top
+  ctx.save();
+  ctx.strokeStyle=stemCol||'#5D4037';ctx.lineWidth=Math.max(1.5,r*.07);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(r*.15,-r-r*.35,r*.05,-r-r*.5);ctx.stroke();
+  // leaf
+  ctx.beginPath();
+  ctx.moveTo(r*.05,-r-r*.25);
+  ctx.quadraticCurveTo(r*.55,-r-r*.55,r*.4,-r-r*.1);
+  ctx.quadraticCurveTo(r*.25,-r-r*.08,r*.05,-r-r*.25);
+  ctx.fillStyle=leafCol||'#388E3C';ctx.fill();
+  ctx.restore();
+}
+
+// ── 0 CHERRY ──
+function drawCherry(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body  = classic?'#C62828':skin==='candy'?'#E91E63':skin==='gems'?'#EF5350':'#37474F';
+  const dark  = classic?'#7F0000':skin==='candy'?'#880E4F':skin==='gems'?'#B71C1C':'#1a1a2e';
+  const hi    = classic?'#FF8A80':skin==='candy'?'#F48FB1':skin==='gems'?'#FF8A80':'#78909C';
+  // two cherries side by side
+  const off=r*.32;
+  [-off,off].forEach((ox,i)=>{
+    ctx.beginPath();ctx.arc(ox,r*.18,r*.62,0,Math.PI*2);
+    const g=ctx.createRadialGradient(ox-r*.2,r*.18-r*.2,r*.05,ox,r*.18,r*.62);
+    g.addColorStop(0,hi);g.addColorStop(0.35,body);g.addColorStop(1,dark);
+    ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.18)';ctx.lineWidth=1;ctx.stroke();
+    // shine
+    ctx.beginPath();ctx.ellipse(ox-r*.18,r*.18-r*.22,r*.18,r*.12,-0.3,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.38)';ctx.fill();
+  });
+  // stems
+  ctx.strokeStyle=classic?'#4CAF50':skin==='candy'?'#66BB6A':skin==='gems'?'#81C784':'#546E7A';
+  ctx.lineWidth=Math.max(1.2,r*.06);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-off,r*.18-r*.62);ctx.quadraticCurveTo(0,-r*.6,0,-r*.85);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(off,r*.18-r*.62);ctx.quadraticCurveTo(0,-r*.6,0,-r*.85);ctx.stroke();
+  // leaf at top
+  ctx.beginPath();
+  ctx.moveTo(0,-r*.85);ctx.quadraticCurveTo(r*.5,-r*1.1,r*.35,-r*.7);
+  ctx.quadraticCurveTo(r*.15,-r*.65,0,-r*.85);
+  ctx.fillStyle=classic?'#388E3C':'#66BB6A';ctx.fill();
+}
+
+// ── 1 APPLE ──
+function drawApple(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#D32F2F':skin==='candy'?'#E91E63':skin==='gems'?'#43A047':'#FDD835';
+  const dark = classic?'#8B0000':skin==='candy'?'#880E4F':skin==='gems'?'#1B5E20':'#F57F17';
+  const hi   = classic?'#FF8A80':skin==='candy'?'#F48FB1':skin==='gems'?'#A5D6A7':'#FFF9C4';
+  // apple body — slightly squashed circle with indent on top
+  ctx.beginPath();
+  ctx.moveTo(0,-r*.9);
+  ctx.bezierCurveTo(r*.55,-r*.9, r,  -r*.4, r, r*.15);
+  ctx.bezierCurveTo(r,  r*.75,  r*.5, r,    0,  r);
+  ctx.bezierCurveTo(-r*.5,r,   -r,   r*.75,-r,  r*.15);
+  ctx.bezierCurveTo(-r, -r*.4, -r*.55,-r*.9, 0,-r*.9);
+  const g=ctx.createRadialGradient(-r*.25,-r*.25,r*.05,0,0,r);
+  g.addColorStop(0,hi);g.addColorStop(0.35,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.18)';ctx.lineWidth=1.2;ctx.stroke();
+  shine(ctx,r);
+  stemLeaf(ctx,r*.9, classic?'#5D4037':'#795548', classic?'#2E7D32':'#66BB6A');
+}
+
+// ── 2 ORANGE ──
+function drawOrange(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#EF6C00':skin==='candy'?'#FF9800':skin==='gems'?'#1E88E5':'#9C27B0';
+  const dark = classic?'#7F3200':skin==='candy'?'#7F4000':skin==='gems'?'#0D47A1':'#4A148C';
+  const hi   = classic?'#FFCC80':skin==='candy'?'#FFE082':'#90CAF9';
+  // orange — round with dimple top
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  const g=ctx.createRadialGradient(-r*.28,-r*.28,r*.06,0,0,r);
+  g.addColorStop(0,hi);g.addColorStop(0.4,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1.2;ctx.stroke();
+  // bumpy texture dots
+  ctx.fillStyle='rgba(0,0,0,0.06)';
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,d=r*.55;
+    ctx.beginPath();ctx.arc(Math.cos(a)*d,Math.sin(a)*d,r*.06,0,Math.PI*2);ctx.fill();
+  }
+  shine(ctx,r);
+  stemLeaf(ctx,r,classic?'#4E342E':'#6D4C41',classic?'#33691E':'#558B2F');
+}
+
+// ── 3 LEMON ──
+function drawLemon(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#F9A825':skin==='candy'?'#FFCA28':skin==='gems'?'#FDD835':'#FFEB3B';
+  const dark = classic?'#F57F17':skin==='candy'?'#FF8F00':skin==='gems'?'#F9A825':'#FBC02D';
+  const hi   = classic?'#FFF9C4':'#FFFDE7';
+  // lemon — oval with pointy ends
+  ctx.beginPath();
+  ctx.ellipse(0,0,r,r*.75,0,0,Math.PI*2);
+  // pointy tips
+  ctx.beginPath();
+  ctx.moveTo(-r,0);
+  ctx.bezierCurveTo(-r,-r*.75, -r*.1,-r*.75, 0,-r*.75);
+  ctx.bezierCurveTo(r*.1,-r*.75, r,-r*.75, r,0);
+  ctx.bezierCurveTo(r,r*.75, r*.1,r*.75, 0,r*.75);
+  ctx.bezierCurveTo(-r*.1,r*.75,-r,r*.75,-r,0);
+  const g=ctx.createRadialGradient(-r*.25,-r*.2,r*.05,0,0,r);
+  g.addColorStop(0,hi);g.addColorStop(0.35,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1.2;ctx.stroke();
+  shine(ctx,r*.8);
+  stemLeaf(ctx,r*.75,classic?'#4E342E':'#795548',classic?'#558B2F':'#7CB342');
+}
+
+// ── 4 GRAPES ──
+function drawGrapes(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#8E24AA':skin==='candy'?'#AB47BC':skin==='gems'?'#5E35B1':'#1565C0';
+  const dark = classic?'#4A148C':skin==='candy'?'#6A1B9A':skin==='gems'?'#311B92':'#0D47A1';
+  const hi   = classic?'#CE93D8':skin==='candy'?'#E1BEE7':'#9FA8DA';
+  // cluster of circles
+  const positions=[
+    [-r*.35,-r*.3],[r*.35,-r*.3],[0,-r*.05],
+    [-r*.55,r*.2],[r*.55,r*.2],[0,r*.45],[r*.2,r*.7],[-r*.2,r*.7]
+  ];
+  const gr2=r*.32;
+  positions.forEach(([px,py])=>{
+    ctx.beginPath();ctx.arc(px,py,gr2,0,Math.PI*2);
+    const g=ctx.createRadialGradient(px-gr2*.3,py-gr2*.3,gr2*.05,px,py,gr2);
+    g.addColorStop(0,hi);g.addColorStop(0.4,body);g.addColorStop(1,dark);
+    ctx.fillStyle=g;ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=.8;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(px-gr2*.2,py-gr2*.28,gr2*.2,gr2*.12,-0.3,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,0.3)';ctx.fill();
+  });
+  // stem
+  ctx.strokeStyle=classic?'#5D4037':'#795548';ctx.lineWidth=Math.max(1.5,r*.06);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,-r*.35);ctx.quadraticCurveTo(r*.2,-r*.7,r*.05,-r*.9);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(r*.05,-r*.7);ctx.quadraticCurveTo(r*.45,-r*.85,r*.38,-r*.55);
+  ctx.fillStyle=classic?'#388E3C':'#66BB6A';ctx.fill();
+}
+
+// ── 5 PEACH ──
+function drawPeach(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#FF8A65':skin==='candy'?'#FF80AB':skin==='gems'?'#00ACC1':'#FF7043';
+  const blush= classic?'#EF9A9A':skin==='candy'?'#F48FB1':'#80DEEA';
+  const dark = classic?'#BF360C':skin==='candy'?'#AD1457':'#006064';
+  const hi   = classic?'#FFCCBC':'#FFE0B2';
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  const g=ctx.createRadialGradient(-r*.25,-r*.25,r*.05,0,0,r);
+  g.addColorStop(0,hi);g.addColorStop(0.5,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  // blush cheek
+  ctx.beginPath();ctx.ellipse(r*.3,r*.2,r*.25,r*.18,0.4,0,Math.PI*2);
+  ctx.fillStyle=blush+'88';ctx.fill();
+  // crease line
+  ctx.beginPath();ctx.moveTo(0,-r*.9);ctx.quadraticCurveTo(r*.05,0,0,r*.9);
+  ctx.strokeStyle='rgba(180,80,50,0.2)';ctx.lineWidth=r*.06;ctx.stroke();
+  ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+  shine(ctx,r);
+  stemLeaf(ctx,r,classic?'#5D4037':'#795548',classic?'#33691E':'#558B2F');
+}
+
+// ── 6 PINEAPPLE ──
+function drawPineapple(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#F9A825':skin==='candy'?'#FF9800':skin==='gems'?'#1976D2':'#FF5722';
+  const dark = classic?'#E65100':skin==='candy'?'#E65100':skin==='gems'?'#0D47A1':'#BF360C';
+  const hi   = classic?'#FFE082':'#FFD54F';
+  // oval body
+  ctx.beginPath();ctx.ellipse(0,r*.08,r*.78,r,0,0,Math.PI*2);
+  const g=ctx.createRadialGradient(-r*.25,-r*.15,r*.05,0,r*.08,r*.9);
+  g.addColorStop(0,hi);g.addColorStop(0.4,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.18)';ctx.lineWidth=1.2;ctx.stroke();
+  // diamond cross-hatch texture
+  ctx.strokeStyle='rgba(0,0,0,0.12)';ctx.lineWidth=r*.05;
+  for(let i=-3;i<=3;i++){
+    ctx.beginPath();ctx.moveTo(i*r*.22-r*.5,r*.9);ctx.lineTo(i*r*.22+r*.5,-r*.9);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-r*.5,i*r*.25+r*.4);ctx.lineTo(r*.5,i*r*.25-r*.4);ctx.stroke();
+  }
+  // crown leaves
+  const leafCols=[classic?'#2E7D32':'#388E3C',classic?'#388E3C':'#4CAF50',classic?'#1B5E20':'#2E7D32'];
+  [[-r*.35,-r*.75,-r*.55,-r*1.25],[-r*.05,-r*.8,0,-r*1.35],[r*.3,-r*.75,r*.5,-r*1.2]].forEach(([x1,y1,x2,y2],i)=>{
+    ctx.beginPath();ctx.moveTo(x1*.6,y1*.7);ctx.quadraticCurveTo(x2,y2,x2*.4,y2*.55);
+    ctx.quadraticCurveTo(x1*.3,y1*.4,x1*.6,y1*.7);
+    ctx.fillStyle=leafCols[i];ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.15)';ctx.lineWidth=.8;ctx.stroke();
+  });
+  shine(ctx,r*.75);
+}
+
+// ── 7 WATERMELON ──
+function drawWatermelon(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const outer = classic?'#4CAF50':skin==='candy'?'#66BB6A':skin==='gems'?'#00BCD4':'#455A64';
+  const inner = classic?'#E53935':skin==='candy'?'#E91E63':skin==='gems'?'#7E57C2':'#B71C1C';
+  const rind  = classic?'#FFFFFF':skin==='candy'?'#FCE4EC':'#E1F5FE';
+  const seed  = classic?'#1A1A1A':'#311B92';
+  // half-slice shape
+  ctx.beginPath();
+  ctx.arc(0,0,r,Math.PI,0);
+  ctx.lineTo(r,r*.25);
+  ctx.quadraticCurveTo(0,r*.5,-r,r*.25);
+  ctx.closePath();
+  ctx.fillStyle=outer;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.lineWidth=1.2;ctx.stroke();
+  // rind stripe
+  ctx.beginPath();
+  ctx.arc(0,0,r*.88,Math.PI,0);
+  ctx.lineTo(r*.88,r*.22);
+  ctx.quadraticCurveTo(0,r*.44,-r*.88,r*.22);
+  ctx.closePath();
+  ctx.fillStyle=rind;ctx.fill();
+  // red flesh
+  ctx.beginPath();
+  ctx.arc(0,0,r*.78,Math.PI,0);
+  ctx.lineTo(r*.78,r*.18);
+  ctx.quadraticCurveTo(0,r*.38,-r*.78,r*.18);
+  ctx.closePath();
+  const g=ctx.createRadialGradient(-r*.2,-r*.2,r*.05,0,0,r*.8);
+  g.addColorStop(0,'#FF8A80');g.addColorStop(0.4,inner);g.addColorStop(1,'#7F0000');
+  ctx.fillStyle=g;ctx.fill();
+  // seeds
+  ctx.fillStyle=seed;
+  [[-r*.32,-r*.1],[-r*.05,-r*.28],[r*.28,-r*.12],[r*.08,r*.06],[-r*.18,r*.1]].forEach(([sx,sy])=>{
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.random()*.8-.4);
+    ctx.beginPath();ctx.ellipse(0,0,r*.05,r*.1,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  });
+  shine(ctx,r*.6);
+}
+
+// ── 8 STAR FRUIT ──
+function drawStarFruit(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const body = classic?'#F9A825':skin==='candy'?'#FFCA28':skin==='gems'?'#FFD600':'#FFC107';
+  const dark = classic?'#E65100':skin==='candy'?'#FF6F00':skin==='gems'?'#FF8F00':'#FF6F00';
+  const hi   = classic?'#FFF9C4':'#FFFDE7';
+  // 5-pointed star
+  ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const angle=i*Math.PI/5-Math.PI/2;
+    const rad=i%2===0?r:r*.42;
+    const x=Math.cos(angle)*rad, y=Math.sin(angle)*rad;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  const g=ctx.createRadialGradient(-r*.2,-r*.2,r*.05,0,0,r);
+  g.addColorStop(0,hi);g.addColorStop(0.4,body);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.lineWidth=1.2;ctx.stroke();
+  // inner star lines
+  ctx.strokeStyle='rgba(0,0,0,0.1)';ctx.lineWidth=r*.04;
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5-Math.PI/2;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);ctx.stroke();
+  }
+  shine(ctx,r*.6);
+}
+
+// ── 9 ULTIMATE ──
+function drawUltimate(ctx,r,skin){
+  const classic=skin==='classic'||!skin;
+  const c1 = classic?'#FF6F00':skin==='candy'?'#E91E63':skin==='gems'?'#7C4DFF':'#B388FF';
+  const c2 = classic?'#FFD600':skin==='candy'?'#FF80AB':skin==='gems'?'#EA80FC':'#FFCA28';
+  const c3 = classic?'#FF3D00':skin==='candy'?'#F50057':skin==='gems'?'#651FFF':'#7E57C2';
+  // rainbow multi-ring glow
+  [r+12,r+7,r+2].forEach((rr,i)=>{
+    ctx.beginPath();ctx.arc(0,0,rr,0,Math.PI*2);
+    ctx.strokeStyle=[c2+'66',c1+'88',c3+'aa'][i];ctx.lineWidth=4;ctx.stroke();
+  });
+  // main body with sweeping conic gradient
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.05,0,0,r);
+  g.addColorStop(0,'#FFFFFF');g.addColorStop(0.2,c2);g.addColorStop(0.55,c1);g.addColorStop(1,c3);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=2;ctx.stroke();
+  // 8-point star overlay
+  ctx.save();ctx.globalAlpha=0.3;
+  ctx.beginPath();
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/8-Math.PI/2,rd=i%2===0?r*.85:r*.45;
+    const x=Math.cos(a)*rd,y=Math.sin(a)*rd;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  // big shine
+  ctx.beginPath();ctx.ellipse(-r*.2,-r*.25,r*.35,r*.22,-0.5,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.55)';ctx.fill();
+  ctx.beginPath();ctx.arc(-r*.08,-r*.42,r*.12,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.8)';ctx.fill();
+}
+
+// ── CANDY SKIN overrides ──
+// candy recolors the same shapes with pastel/candy palette
+// ── GEMS SKIN overrides ──
+// gems recolors shapes with jewel tones
+// ── SPACE SKIN — planet shapes ──
+function drawSpaceFruit(ctx,r,type){
+  // space skin: each fruit becomes a planet / space object
+  const palettes=[
+    // 0 cherry → red planet
+    {body:'#B71C1C',dark:'#3E0000',hi:'#FF8A80',rings:false},
+    // 1 apple → green planet
+    {body:'#1B5E20',dark:'#0A1F0A',hi:'#A5D6A7',rings:false},
+    // 2 orange → saturn-like
+    {body:'#E65100',dark:'#5D1000',hi:'#FFCC80',rings:true,ringCol:'#FF9800'},
+    // 3 lemon → yellow star
+    {body:'#F9A825',dark:'#7F5500',hi:'#FFF9C4',rings:false,star:true},
+    // 4 grapes → purple nebula
+    {body:'#4A148C',dark:'#1A0033',hi:'#CE93D8',rings:false,nebula:true},
+    // 5 peach → pink planet
+    {body:'#880E4F',dark:'#2D0018',hi:'#F48FB1',rings:false},
+    // 6 pineapple → blue ice planet
+    {body:'#0D47A1',dark:'#001233',hi:'#90CAF9',rings:true,ringCol:'#42A5F5'},
+    // 7 watermelon → gas giant
+    {body:'#1A237E',dark:'#000033',hi:'#9FA8DA',rings:false,bands:true},
+    // 8 star → supernova star
+    {body:'#FFD600',dark:'#7F6B00',hi:'#FFFDE7',star:true},
+    // 9 ultimate → black hole
+    {body:'#000000',dark:'#1A0033',hi:'#7C4DFF',blackhole:true},
+  ];
+  const p=palettes[type];
+  if(p.rings){
+    ctx.save();ctx.scale(1,0.3);
+    ctx.beginPath();ctx.arc(0,0,r*1.55,0,Math.PI*2);
+    ctx.strokeStyle=p.ringCol+'99';ctx.lineWidth=r*.22;ctx.stroke();
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);
+  const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.05,0,0,r);
+  g.addColorStop(0,p.hi);g.addColorStop(0.4,p.body);g.addColorStop(1,p.dark);
+  ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.3)';ctx.lineWidth=1.2;ctx.stroke();
+  if(p.bands){
+    // gas giant bands
+    for(let i=0;i<4;i++){
+      const by=-r*.4+i*r*.28;
+      ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+      ctx.fillStyle='rgba(255,255,255,0.06)';
+      ctx.fillRect(-r,by,r*2,r*.12);ctx.restore();
+    }
+  }
+  if(p.nebula){
+    ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip();
+    const ng=ctx.createRadialGradient(r*.2,r*.2,0,r*.2,r*.2,r*.7);
+    ng.addColorStop(0,'rgba(255,100,255,0.3)');ng.addColorStop(1,'transparent');
+    ctx.fillStyle=ng;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
+  }
+  if(p.star){
+    ctx.save();ctx.globalAlpha=0.5;
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,len=r*1.2;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*len,Math.sin(a)*len);
+      ctx.strokeStyle='rgba(255,255,200,0.6)';ctx.lineWidth=r*.1;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(p.blackhole){
+    const ag=ctx.createRadialGradient(0,0,0,0,0,r);
+    ag.addColorStop(0,'#000000');ag.addColorStop(0.5,'#1A0033');ag.addColorStop(0.85,'#7C4DFF99');ag.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle=ag;ctx.fill();
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r*1.5,Math.sin(a)*r*1.5);
+      ctx.strokeStyle='rgba(124,77,255,0.3)';ctx.lineWidth=r*.08;ctx.stroke();
+    }
+  }
+  // craters on rocky planets
+  if(!p.star&&!p.nebula&&!p.blackhole&&!p.bands){
+    ctx.fillStyle='rgba(0,0,0,0.1)';
+    [[r*.3,r*.2,r*.1],[r*-.25,r*.35,r*.07],[r*.1,-r*.3,r*.12]].forEach(([cx,cy,cr])=>{
+      ctx.beginPath();ctx.arc(cx,cy,cr,0,Math.PI*2);ctx.fill();
+    });
+  }
+  shine(ctx,r);
+}
+
+/* ══════════════════════════════════════════════
+   MAIN DISPATCH — picks the right draw function
+══════════════════════════════════════════════ */
+function drawCircleFruit(ctx,x,y,r,type,glowAmt,angle){
+  ctx.save();
+  ctx.translate(x,y);
+
+  // glow ring (always behind everything)
+  if(glowAmt>0){
+    const g=glowAmt/45;
+    ctx.beginPath();ctx.arc(0,0,r+9*g,0,Math.PI*2);
+    const cols=['#E53935','#43A047','#EF6C00','#F9A825','#8E24AA','#FF8A65','#F9A825','#2E7D32','#FFD600','#FF6F00'];
+    ctx.fillStyle=cols[type]+'33';ctx.fill();
+  }
+
+  const skin=S.skin;
+  if(skin==='space'){
+    drawSpaceFruit(ctx,r,type);
+  } else {
+    // rotate fruit slightly for visual variety
+    if(angle)ctx.rotate(angle);
+    switch(type){
+      case 0:drawCherry(ctx,r,skin);break;
+      case 1:drawApple(ctx,r,skin);break;
+      case 2:drawOrange(ctx,r,skin);break;
+      case 3:drawLemon(ctx,r,skin);break;
+      case 4:drawGrapes(ctx,r,skin);break;
+      case 5:drawPeach(ctx,r,skin);break;
+      case 6:drawPineapple(ctx,r,skin);break;
+      case 7:drawWatermelon(ctx,r,skin);break;
+      case 8:drawStarFruit(ctx,r,skin);break;
+      case 9:drawUltimate(ctx,r,skin);break;
+    }
+  }
+  ctx.restore();
+}
+
+function draw(){
+  X.clearRect(0,0,GW,GH);
+
+  // sky
+  const bg=X.createLinearGradient(0,0,0,GH);
+  bg.addColorStop(0,'#1976D2');bg.addColorStop(.6,'#1565C0');bg.addColorStop(1,'#0a2864');
+  X.fillStyle=bg;X.fillRect(0,0,GW,GH);
+
+  // background clouds (pure shapes)
+  X.fillStyle='rgba(255,255,255,.06)';
+  for(const [cx,cy,rx,ry] of [[GW*.15,35,65,22],[GW*.7,20,85,20],[GW*.45,50,50,16]]){
+    X.beginPath();X.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);X.fill();
+  }
+
+  // jar glass outline
+  const jp=5;
+  X.strokeStyle='rgba(160,220,255,.25)';X.lineWidth=2;
+  X.beginPath();
+  X.moveTo(jp,DY);X.lineTo(jp,GH-12);
+  X.quadraticCurveTo(jp,GH-2,jp+10,GH-2);
+  X.lineTo(GW-jp-10,GH-2);
+  X.quadraticCurveTo(GW-jp,GH-2,GW-jp,GH-12);
+  X.lineTo(GW-jp,DY);
+  X.stroke();
+  // glass tint fill
+  X.beginPath();
+  X.moveTo(jp,DY);X.lineTo(jp,GH-12);
+  X.quadraticCurveTo(jp,GH-2,jp+10,GH-2);
+  X.lineTo(GW-jp-10,GH-2);
+  X.quadraticCurveTo(GW-jp,GH-2,GW-jp,GH-12);
+  X.lineTo(GW-jp,DY);X.closePath();
+  X.fillStyle='rgba(80,160,240,.04)';X.fill();
+
+  // danger line
+  const da=ovT>0?(.1+Math.sin(Date.now()*.018)*.07):.04;
+  X.strokeStyle=`rgba(255,60,60,${da})`;X.lineWidth=1.5;X.setLineDash([7,5]);
+  X.beginPath();X.moveTo(0,DY);X.lineTo(GW,DY);X.stroke();X.setLineDash([]);
+  // danger label
+  if(ovT>10){
+    X.font='bold 10px sans-serif';X.fillStyle=`rgba(255,100,100,${da*3})`;
+    X.textAlign='right';X.fillText('DANGER',GW-8,DY-4);
+  }
+
+  // overflow bar
+  if(ovT>0){
+    const pct=ovT/100;
+    X.fillStyle=`rgba(255,50,50,${.1+pct*.25})`;X.fillRect(0,0,GW*pct,4);
+  }
+
+  // draw all fruits
+  for(const f of fruits){
+    if(f.alive)drawCircleFruit(X,f.x,f.y,f.r,f.t,f.glow,f.angle);
+  }
+
+  // dropper preview
+  if(cur&&!cur.placed){
+    const cx=Math.max(cur.r+5,Math.min(GW-cur.r-5,mX));
+    // guide line
+    X.strokeStyle='rgba(255,255,255,.12)';X.lineWidth=1.2;X.setLineDash([5,7]);
+    X.beginPath();X.moveTo(cx,DY);X.lineTo(cx,GH);X.stroke();X.setLineDash([]);
+    // preview fruit (slightly transparent)
+    X.globalAlpha=.82;
+    drawCircleFruit(X,cx,DY-cur.r-5,cur.r,cur.t,0,0);
+    X.globalAlpha=1;
+  }
+}
+
+/* ════════ LOOP ════════ */
+function loop(){
+  if(!running)return;
+  if(!paused){physics();checkOv();draw();}
+  requestAnimationFrame(loop);
+}
+
+/* ════════ POWER-UPS ════════ */
+function usePU(id){
+  if(!running||paused)return;
+  if((S.pu[id]||0)<=0){toast('Buy '+id+' in Shop first! 🛍');return;}
+  S.pu[id]--;sv();updHUD();
+  if(id==='bomb'){
+    const sorted=[...fruits].filter(f=>f.alive).sort((a,b)=>a.t-b.t).slice(0,3);
+    sorted.forEach(f=>{mkPfx(f.x,f.y,'💥');f.alive=false;score+=SC[f.t];});
+    toast('💣 BOOM! 3 fruits destroyed!');updHUD();
+  }
+  if(id==='freeze'){frzT=240;toast('❄️ Frozen for 4 seconds!');}
+}
+
+/* ════════ PARTICLES ════════ */
+function mkPfx(x,y,t){
+  const r=C.getBoundingClientRect();
+  const p=document.createElement('div');p.className='pfx';p.textContent=t;
+  p.style.cssText=`left:${r.left+x-12}px;top:${r.top+y-12}px`;
+  document.body.appendChild(p);setTimeout(()=>p.remove(),700);
+}
+function mkSpop(x,y,t){
+  const r=C.getBoundingClientRect();
+  const p=document.createElement('div');p.className='spop';p.textContent=t;
+  p.style.cssText=`left:${r.left+x-12}px;top:${r.top+y-16}px`;
+  document.body.appendChild(p);setTimeout(()=>p.remove(),900);
+}
+
+/* ════════ TOAST ════════ */
+let tTm;
+function toast(m){
+  const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');
+  clearTimeout(tTm);tTm=setTimeout(()=>el.classList.remove('on'),2300);
+}
+
+/* ════════ PAUSE / QUIT ════════ */
+function togglePause(){
+  paused=!paused;
+  document.getElementById('oPause').classList.toggle('off',!paused);
+  document.getElementById('pbtn').textContent=paused?'▶':'⏸';
+  if(!paused&&running)loop();
+}
+function quitHome(){
+  running=false;paused=false;
+  document.getElementById('oPause').classList.add('off');
+  document.getElementById('oOver').classList.add('off');
+  go('sHome');
+}
+
+/* ════════ SCREEN NAV ════════ */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('off'));
+  document.getElementById(id).classList.remove('off');
+  if(id==='sShop')renderShop();
+  updHUD();
+}
+
+/* ════════ HUD ════════ */
+function updHUD(){
+  document.getElementById('hScore').textContent=score.toLocaleString();
+  document.getElementById('hBest').textContent=S.hi.toLocaleString();
+  document.getElementById('hCoins').textContent=S.coins.toLocaleString();
+  document.getElementById('hiBest').textContent=S.hi.toLocaleString();
+  document.getElementById('hiCoins').textContent=S.coins.toLocaleString();
+  document.getElementById('shCoins').textContent=S.coins.toLocaleString();
+  document.getElementById('puBomb').textContent=S.pu.bomb||0;
+  document.getElementById('puFreeze').textContent=S.pu.freeze||0;
+}
+
+/* ════════ HOME EVO STRIP ════════ */
+function buildEvo(){
+  const el=document.getElementById('evoStrip');el.innerHTML='';
+  [[0,16],[2,18],[4,16],[7,20],[9,22]].forEach(([t,r],i,arr)=>{
+    const cid='evo_'+t;
+    const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px';
+    const cv=document.createElement('canvas');cv.id=cid;cv.width=r*2+4;cv.height=r*2+4;
+    cv.style.cssText='border-radius:50%';
+    wrap.appendChild(cv);
+    el.appendChild(wrap);
+    if(i<arr.length-1){const a=document.createElement('span');a.className='evo-arr';a.textContent='›';el.appendChild(a);}
+    setTimeout(()=>{
+      const cx=cv.getContext('2d');
+      drawCircleFruit(cx,r+2,r+2,r,t,0,0);
+    },0);
+  });
+}
+buildEvo();
+
+/* ════════ SHOP ════════ */
+function renderShop(){
+  const pl=document.getElementById('puList');pl.innerHTML='';
+  SHOP_PU.forEach(p=>{
+    const own=S.pu[p.id]||0;
+    const el=document.createElement('div');el.className='prow';
+    el.innerHTML=`<div class="pico">${p.ico}</div>
+      <div class="pinfo"><div class="pname">${p.name}${own>0?`<span class="otag">×${own}</span>`:''}</div>
+      <div class="pdesc">${p.desc}</div></div>
+      <div class="pprice">🪙${p.price}</div>`;
+    el.onclick=()=>{
+      if(S.coins<p.price){toast('Not enough coins! 🪙');return;}
+      S.coins-=p.price;S.pu[p.id]=(S.pu[p.id]||0)+1;sv();
+      toast(`${p.name} purchased! ✅`);renderShop();updHUD();
+    };
+    pl.appendChild(el);
+  });
+  const sg=document.getElementById('skinGrid');sg.innerHTML='';
+  SHOP_SKINS.forEach(sk=>{
+    const owned=S.skins.includes(sk.id);
+    const active=S.skin===sk.id;
+    const el=document.createElement('div');
+    el.className='scard'+(owned?' owned':'')+(active?' act':'');
+    // mini canvas showing 3 fruit previews
+    const previewId='prev_'+sk.id;
+    el.innerHTML=`<canvas id="${previewId}" width="110" height="44" style="border-radius:8px;margin-bottom:4px"></canvas>
+      <div class="sname">${sk.name}</div>
+      <div class="sprice ${sk.price===0?'spfree':owned?(active?'speq':'spfree'):'spcoin'}">
+        ${sk.price===0?'FREE':owned?(active?'✓ Active':'Equip'):'🪙'+sk.price}</div>`;
+    el.onclick=()=>{
+      if(owned){S.skin=sk.id;sv();toast(`${sk.name} equipped! ✨`);renderShop();updHUD();return;}
+      if(S.coins<sk.price){toast('Not enough coins! 🪙');return;}
+      S.coins-=sk.price;S.skins.push(sk.id);S.skin=sk.id;sv();
+      toast(`${sk.name} unlocked! 🎉`);renderShop();updHUD();
+    };
+    sg.appendChild(el);
+    // draw preview after appending to DOM
+    setTimeout(()=>{
+      const pc=document.getElementById(previewId);
+      if(!pc)return;
+      const px=pc.getContext('2d');
+      px.clearRect(0,0,110,44);
+      const prevSkin=S.skin;
+      S.skin=sk.id;
+      [[22,22,18,0],[55,22,20,1],[88,22,18,7]].forEach(([cx,cy,pr,pt])=>{
+        drawCircleFruit(px,cx,cy,pr,pt,0,0);
+      });
+      S.skin=prevSkin;
+    },0);
+  });
+}
+
+/* ════════ AD REWARD (simulated) ════════ */
+function adCoins(){
+  toast('⏳ Loading ad...');
+  setTimeout(()=>{S.coins+=30;sv();toast('📺 +30 coins! Thanks for watching 🪙');updHUD();},2000);
+}
+
+updHUD();
+</script>
+</body>
+</html>
